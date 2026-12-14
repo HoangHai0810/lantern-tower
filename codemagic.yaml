@@ -1,0 +1,34 @@
+# Lantern Tower — Codemagic build (Android AAB)
+# File này đặt ở GỐC repo HoangHai0810/lantern-tower (cùng chỗ với privacy.html).
+# Repo cần có thêm: thư mục android/ (toàn bộ tech-spike/android) + thư mục www/
+# (tech-spike/www, bundle game đã đồng bộ). KHÔNG commit keystore hay passwords.
+#
+# Cách dùng (xem CODEMAGIC-STEPS.md): tạo tài khoản Codemagic (free 500 phút/tháng),
+# kết nối repo GitHub, thêm keystore vào mục Code signing (file
+# hidden_files/keystore/lantern-tower-upload.keystore + mật khẩu trong
+# hidden_files/keystore/passwords.txt), rồi bấm Start build.
+# Kết quả: file .aab đã ký, tải về từ tab Artifacts, nộp lên Play Console.
+
+workflows:
+  android-release:
+    name: Lantern Tower Android AAB
+    max_build_duration: 60
+    environment:
+      java: 17
+      android: latest
+      android_signing:
+        - keystore_reference: $CM_KEYSTORE
+      groups:
+        - lantern_tower_signing
+    scripts:
+      - name: Build release AAB
+        script: |
+          cd android
+          ./gradlew bundleRelease --console=plain --no-daemon
+      - name: Build debug APK (kiểm tra nhanh)
+        script: |
+          cd android
+          ./gradlew assembleDebug --console=plain --no-daemon
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/apk/debug/*.apk
